@@ -1,0 +1,42 @@
+Task: Implement a Dual-Method Pallet Delivery Feature
+
+Context:
+In our PHP pallet management system, we want operators to be able to send an entire approved pallet to delivery through two distinct methods on the pallet.php page.
+
+Requirements & Workflow
+1. Method 1: Manual "Deliver" Button (Pallet View)
+When an operator selects an Approved pallet in pallet.php, display a clear "Deliver Pallet" button in the UI.
+
+Clicking this button submits a form or AJAX request (action = deliver_pallet) to trigger PalletManager::bundleDeliver($palletId).
+
+Upon success, update the pallet status to delivered and all contained rolls/products to DELIVERED, then refresh or display a success banner.
+
+2. Method 2: Global QR Scan on pallet.php (Auto-Detect Pallet & Deliver)
+The operator should not need to manually select or open a specific pallet first.
+
+Add a continuous global listener / scan input on pallet.php (supporting both hardware scanner gun HID input and camera scanning).
+
+Scan Handling:
+
+Parse the scanned QR string (support key-value pairs like LOT=xxx;COIL=xxx;ROLL=xxx and space-separated formats like 826277 FK-1 R1).
+
+Query the database (slitting_product joined with pallet_items and pallets) to identify which pallet the scanned roll belongs to.
+
+Check the pallet status:
+
+If approved: Automatically call bundleDeliver($palletId) to deliver all rolls (1–8) on that same pallet simultaneously. Show a success notification (e.g., "Pallet SFS-XXXX-XXX and all 8 rolls marked as DELIVERED").
+
+If already delivered: Return a friendly notification ("Pallet SFS-XXXX-XXX was already delivered").
+
+If building, pending_qc, or rejected: Block the operation and notify the user ("Cannot deliver: Pallet SFS-XXXX-XXX is currently in state [STATUS]").
+
+If product is not assigned to any pallet: Display an error ("Product not assigned to any pallet").
+
+Expected Deliverables
+The necessary UI updates in pallet.php for Method 1.
+
+The JavaScript scanning logic and AJAX handler endpoint for Method 2.
+
+Proper feedback popups / notifications for all edge cases (already delivered, wrong status, not found).
+
+Please provide the step-by-step code changes needed for pallet.php and its handler scripts.
